@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery · The Cake Atelier</title>
+<meta name="description" content="Every eggless custom cake made by The Cake Atelier, Pune.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2222.5%22%20fill%3D%22%23F1E3DC%22%20stroke%3D%22%23B08D57%22%20stroke-width%3D%221.5%22/%3E%3Crect%20x%3D%2211%22%20y%3D%2230%22%20width%3D%2226%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23A8645F%22/%3E%3Crect%20x%3D%2215.5%22%20y%3D%2223%22%20width%3D%2217%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23FBF7F0%22%20stroke%3D%22%23B08D57%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="bar">
+  <span>100% eggless</span><span>Est. 2018</span><span>★ 5.0 star rating</span><span>300+ happy customers</span>
+</div>
+<header><div class="wrap"><nav>
+  <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="#F1E3DC" stroke="#B08D57" stroke-width="1.5"/><rect x="11" y="30" width="26" height="8" rx="3" fill="#A8645F"/><rect x="15.5" y="23" width="17" height="8" rx="3" fill="#FBF7F0" stroke="#B08D57" stroke-width="1.5"/><path d="M24 21.5C18 17.5 18 11.5 21.4 11.5c1.6 0 2.6 1 2.6 2.2 0-1.2 1-2.2 2.6-2.2 3.4 0 3.4 6-2.6 10z" fill="#241915"/></svg><span>The Cake Atelier</span></a>
+  <ul><li><a href="index.html#creations">Creations</a></li><li><a href="gallery.html" aria-current="page">Gallery</a></li><li><a href="index.html#how">How to order</a></li><li><a href="index.html#design">Design</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#faq">FAQ</a></li></ul>
+  <a class="btn" href="index.html#design">Order now</a>
+</nav></div></header>
+
+<main>
+<section class="ghero"><div class="wrap">
+  <span class="eyebrow" style="margin-left:0">The collection</span>
+  <h1>Our <em>gallery</em></h1>
+  <p class="sub">Every cake is eggless, made to order and finished by hand. Find a design you love and we’ll make it yours.</p>
+</div></section>
+
+<section style="padding-top:50px"><div class="wrap">
+  <div class="filters" id="filters" role="group" aria-label="Filter cakes" style="justify-content:center"></div>
+  <p class="gcount" id="count" style="text-align:center"></p>
+  <div class="masonry" id="grid"></div>
+  <div style="text-align:center;margin-top:60px"><a class="btn" href="index.html#design">Design your own cake</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <h2>Let’s bake something special.</h2>
+  <p style="margin-bottom:28px">Vaishali Dekate · Pickup only · Godrej 24, Hinjewadi Phase 1, Pune 411057</p>
+  <a class="btn gold" href="index.html#design">Design your cake</a>
+  <p style="margin-top:26px;font-size:.9rem">Or message directly: <a id="footWa" href="#">+91 84519 46417</a></p>
+</div></footer>
+
+<a class="wa" id="floatWa" href="#" aria-label="Chat on WhatsApp">WhatsApp</a>
+
+<dialog id="dlg" class="lb" aria-labelledby="dT"><div class="m"><div class="pic" id="dPic"></div><div class="txt">
+  <button class="x" id="dX" aria-label="Close">×</button><small id="dC"></small><h3 id="dT"></h3><p id="dD"></p>
+  <a class="btn" href="index.html#design">Order a cake like this</a>
+  <div class="lbnav"><button class="chip" id="prev" aria-label="Previous cake">← Prev</button><button class="chip" id="next" aria-label="Next cake">Next →</button></div>
+</div></div></dialog>
+
+<script src="cakes.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const wa = t => `https://wa.me/${PHONE}` + (t ? `?text=${encodeURIComponent(t)}` : "");
+$("#floatWa").href = wa("Hi Vaishali, I'd like to enquire about a cake."); $("#footWa").href = wa();
+document.documentElement.style.setProperty("--bar", "36px");
+
+const params = new URLSearchParams(location.search);
+let active = params.get("tag") || params.get("cat") || "All", LIVE = [], shown = [], cur = 0;
+
+function pic(src, label){
+  const i = new Image(); i.src = src; i.alt = label; i.loading = "lazy";
+  i.onerror = () => { const d = document.createElement("div"); d.className = "ph"; d.textContent = label; i.replaceWith(d); };
+  return i;
+}
+function drawFilters(){
+  const f = $("#filters"); f.innerHTML = "";
+  const labels = ["All", ...new Set(LIVE.map(c => c.cat)), ...new Set(LIVE.flatMap(c => c.tags || []))];
+  const uniq = [...new Set(labels)];
+  if (!uniq.includes(active)) uniq.push(active);
+  uniq.forEach(c => { const b = document.createElement("button"); b.className = "chip"; b.textContent = c; b.setAttribute("aria-pressed", c === active);
+    b.onclick = () => { active = c; drawFilters(); drawGrid(); }; f.append(b); });
+}
+function drawGrid(){
+  const g = $("#grid"); g.innerHTML = "";
+  shown = LIVE.filter(c => active === "All" || c.cat === active || (c.tags || []).includes(active));
+  $("#count").textContent = shown.length ? shown.length + (shown.length === 1 ? " cake" : " cakes") : "";
+  if (!shown.length){
+    const e = document.createElement("div"); e.className = "empty"; e.style.columnSpan = "all";
+    e.innerHTML = active === "All" ? "<p>Our gallery is being updated. Message us on WhatsApp to see recent cakes.</p>" : `<p>No ${active} cakes in the gallery yet. We can still make one for you.</p>`;
+    const a = document.createElement("a"); a.className = "btn"; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "Message on WhatsApp"; a.href = wa(active === "All" ? "Hi Vaishali, I'd like to see your recent cakes." : "Hi Vaishali, I'd like a " + active + " cake.");
+    e.append(a); g.append(e); return;
+  }
+  shown.forEach((c, i) => {
+    const b = document.createElement("button"); b.className = "card"; b.setAttribute("aria-label", "View " + c.title);
+    b.append(pic(c.img, c.title));
+    b.insertAdjacentHTML("beforeend", `<span class="cap"><b>${c.title}</b><small>${c.cat}</small></span>`);
+    b.onclick = () => open(i); b.style.animation = "pop2 .7s cubic-bezier(.2,.8,.3,1.1) both"; b.style.animationDelay = Math.min(i, 12) * 0.05 + "s"; g.append(b);
+  });
+}
+const dlg = $("#dlg");
+function open(i){
+  cur = (i + shown.length) % shown.length; const c = shown[cur];
+  $("#dPic").replaceChildren(pic(c.img, c.title)); $("#dT").textContent = c.title; $("#dC").textContent = c.cat;
+  $("#dD").textContent = (c.desc || "") + " Made eggless, customised to your taste.";
+  $("#prev").hidden = $("#next").hidden = shown.length < 2;
+  if (!dlg.open) dlg.showModal();
+}
+$("#prev").onclick = () => open(cur - 1); $("#next").onclick = () => open(cur + 1);
+$("#dX").onclick = () => dlg.close();
+dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+dlg.addEventListener("keydown", e => { if (e.key === "ArrowLeft") open(cur - 1); if (e.key === "ArrowRight") open(cur + 1); });
+
+Promise.all(CAKES.map(c => new Promise(r => { const i = new Image(); i.onload = () => r(c); i.onerror = () => r(null); i.src = c.img; })))
+  .then(a => { LIVE = a.filter(Boolean); drawFilters(); drawGrid(); });
+</script>
+</body>
+</html>
